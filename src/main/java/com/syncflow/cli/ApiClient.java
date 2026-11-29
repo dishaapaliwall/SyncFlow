@@ -26,10 +26,16 @@ public class ApiClient {
     }
 
     public static String post(String endpoint) {
+        return post(endpoint, "{}");
+    }
+
+    public static String post(String endpoint, String jsonBody) {
         try {
+            String body = (jsonBody != null && !jsonBody.isBlank()) ? jsonBody : "{}";
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(BASE_URL + endpoint))
-                    .POST(HttpRequest.BodyPublishers.noBody())
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body))
                     .build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return response.body();

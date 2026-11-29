@@ -15,6 +15,12 @@ public class SyncFlowApplication {
     public static void main(String[] args) {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
 
+        // If CLI arguments are passed (e.g. bootstrap, start, stop, status), run the CLI
+        if (args != null && args.length > 0) {
+            Main.main(args);
+            return;
+        }
+
         // Automatically load .env file into Java System Properties
         loadEnv();
 

@@ -80,13 +80,15 @@ public class BootstrapPreflightValidator {
         }
 
         if (!report.isSuccess()) {
+            report.logReport();
             throw new PreflightValidationException(
-                    "Bootstrap preflight validation failed with " + report.getErrors().size() + " error(s).",
+                    "Bootstrap preflight validation failed with " + report.getErrors().size() + " error(s): " + report.getErrors(),
                     report.getErrors(),
                     report
             );
         }
 
+        report.logReport();
         return report;
     }
 
