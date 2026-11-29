@@ -1,12 +1,12 @@
 {
   "info": {
-    "name": "SyncFlow",
+    "name": "SyncFlow CDC & Snapshot API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": ""
+    "description": "Complete Postman collection for SyncFlow logical replication CDC engine and initial snapshot bootstrap."
   },
   "item": [
     {
-      "name": "http://localhost:8080/api/sync/status",
+      "name": "1. Get Service Status",
       "request": {
         "method": "GET",
         "header": [],
@@ -17,12 +17,12 @@
           "port": "8080",
           "path": ["api", "sync", "status"]
         },
-        "description": ""
+        "description": "Returns whether SyncFlow engine is RUNNING/STOPPED and database is CONNECTED/DISCONNECTED."
       },
       "response": []
     },
     {
-      "name": "http://localhost:8080/api/sync/start",
+      "name": "2. Bootstrap Snapshot (Custom Tables)",
       "request": {
         "method": "POST",
         "header": [
@@ -33,7 +33,67 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "",
+          "raw": "{\n  \"departments\": \"departments\",\n  \"employees\": \"employees\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/sync/bootstrap",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "sync", "bootstrap"]
+        },
+        "description": "Copies existing rows from source to target for specified tables first, then seamlessly starts continuous CDC."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Bootstrap Snapshot (Default Tables)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/sync/bootstrap",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "sync", "bootstrap"]
+        },
+        "description": "Initial snapshot using default e-commerce schema (customers, products, orders, order_items, payments)."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Start Raw CDC Streaming",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
           "options": {
             "raw": {
               "language": "json"
@@ -47,28 +107,12 @@
           "port": "8080",
           "path": ["api", "sync", "start"]
         },
-        "description": ""
+        "description": "Starts continuous CDC streaming only (does not copy old existing table data)."
       },
       "response": []
     },
     {
-      "name": "http://localhost:8080/api/sync/events",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8080/api/sync/events",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8080",
-          "path": ["api", "sync", "events"]
-        },
-        "description": ""
-      },
-      "response": []
-    },
-    {
-      "name": "http://localhost:8080/api/sync/progress",
+      "name": "5. Get Replication Progress",
       "request": {
         "method": "GET",
         "header": [],
@@ -79,12 +123,12 @@
           "port": "8080",
           "path": ["api", "sync", "progress"]
         },
-        "description": ""
+        "description": "Returns total, successful, failed event counts and success percentage."
       },
       "response": []
     },
     {
-      "name": "http://localhost:8080/api/sync/lag",
+      "name": "6. Get Replication Lag",
       "request": {
         "method": "GET",
         "header": [],
@@ -95,12 +139,28 @@
           "port": "8080",
           "path": ["api", "sync", "lag"]
         },
-        "description": ""
+        "description": "Returns current replication lag in milliseconds and seconds, and alert threshold status."
       },
       "response": []
     },
     {
-      "name": "http://localhost:8080/api/sync/stop",
+      "name": "7. Get Recent Buffered Events",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/sync/events",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "sync", "events"]
+        },
+        "description": "Fetches the recent 100 captured CDC change events (INSERT, UPDATE, DELETE) from the in-memory circular buffer."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Stop Synchronization",
       "request": {
         "method": "POST",
         "header": [
@@ -111,7 +171,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "",
+          "raw": "{}",
           "options": {
             "raw": {
               "language": "json"
@@ -125,7 +185,7 @@
           "port": "8080",
           "path": ["api", "sync", "stop"]
         },
-        "description": ""
+        "description": "Requests CDC engine to stop gracefully and disconnect replication slots."
       },
       "response": []
     }
