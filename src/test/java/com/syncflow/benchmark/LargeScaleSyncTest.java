@@ -68,12 +68,18 @@ public class LargeScaleSyncTest {
         if (sourceCount < 100_000) {
             long rowsToInsert = 100_000 - sourceCount;
             System.out.println("[BENCHMARK] Inserting " + rowsToInsert + " additional rows into source customers...");
+            // Ensure sequence is at least past the current max(customer_id) so nextval won't collide with existing records
+            try (Statement stmt = sourceConnection.createStatement()) {
+                stmt.execute(
+                    "SELECT setval(pg_get_serial_sequence('customers', 'customer_id'), " +
+                    "COALESCE((SELECT MAX(customer_id) FROM customers), 1))"
+                );
+            }
             try (PreparedStatement ps = sourceConnection.prepareStatement(
                     "INSERT INTO customers (name, email, phone) " +
-                    "SELECT 'Bench Customer ' || i, 'bench_' || i || '@test.com', '9999999999' " +
-                    "FROM generate_series(?, ?) AS i")) {
-                ps.setLong(1, sourceCount + 1);
-                ps.setLong(2, 100_000);
+                    "SELECT 'Bench Customer ' || i, 'bench_' || gen_random_uuid() || '_' || i || '@test.com', '9999999999' " +
+                    "FROM generate_series(1, ?) AS i")) {
+                ps.setLong(1, rowsToInsert);
                 ps.executeUpdate();
             }
         }
